@@ -88,11 +88,11 @@ paintTheme(savedTheme() || autoTheme());                  // never saved here: n
 $('#mode').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 /* ---------- date logic: countdown ---------- */
-const BIRTH_YEAR = 2011; // she turns (current year - 2011) on 30 Nov
+const BIRTH_YEAR = 2011; // she turns (current year - 2011) on 1 Dec
 const now = new Date(), year = now.getFullYear();
 const today = new Date(year, now.getMonth(), now.getDate());
-let next = new Date(year, 10, 30);
-if (today > next) next = new Date(year + 1, 10, 30);
+let next = new Date(year, 11, 1);
+if (today > next) next = new Date(year + 1, 11, 1);
 const days = Math.round((next - today) / 86400000);
 $('#yr').textContent = year;
 const tk = '// EESHIKA JAKKA // GOALKEEPER // DANCER // SCIENCE STREAM // 12 COUNTRIES // ' + (days === 0 ? 'BIRTHDAY TODAY' : 'BIRTHDAY IN ' + days + ' DAYS') + ' ';
