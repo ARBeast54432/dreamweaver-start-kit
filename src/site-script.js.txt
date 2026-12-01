@@ -99,6 +99,16 @@ const tk = '// EESHIKA JAKKA // GOALKEEPER // DANCER // SCIENCE STREAM // 12 COU
 $('#tk').textContent = tk + tk;
 const mq = 'GOALKEEPER /// DANCE /// SCIENCE /// ASIAN CUISINE /// GOLDEN RETRIEVERS /// 12 COUNTRIES /// ';
 $('#mqi').textContent = mq + mq;
+const isBirthday = days === 0;
+if (isBirthday) {
+  const bd = $('#bday');
+  $('#bd-age').textContent = year - BIRTH_YEAR;
+  $('#bd-date').textContent = '01.12.' + year + ' // NOTHING SPECIAL';
+  bd.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#enter').onclick = () => { bd.hidden = true; document.body.style.overflow = ''; window.scrollTo(0, 0); };
+  $('#enter').focus({ preventScroll: true });
+}
 /* ---------- GK sticker ---------- */
 const gks = ['GK #1', 'Not today', 'Next.', 'No.', 'BRB'];
 let g = 0;
