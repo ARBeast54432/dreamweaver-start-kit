@@ -53,8 +53,11 @@ const toast = (() => {
 const THEME_KEY = 'theme';
 const savedTheme = () => { try { const v = localStorage.getItem(THEME_KEY); return v === 'dark' || v === 'light' ? v : null; } catch (e) { return null; } };
 const autoTheme = () => { const h = new Date().getHours(); return h >= 19 || h < 6 ? 'dark' : 'light'; };   // first visit: dark from 19:00 to 06:00
+// the terminal's night chip flips to "day" while the site is dark
+function syncNightChip() { const c = document.querySelector('.tchip[data-c="night"]'); if (c) c.textContent = root.dataset.theme === 'dark' ? 'day' : 'night'; }
 function paintTheme(t) {
   root.dataset.theme = t;
+  syncNightChip();
   const m = $('#mode'); if (!m) return;
   m.setAttribute('aria-label', t === 'dark' ? 'Switch to day mode' : 'Switch to night mode');
   const mt = m.querySelector('.mt'); if (mt) mt.textContent = t === 'dark' ? 'DAY MODE' : 'NIGHT MODE';
@@ -646,7 +649,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     else if(e.key==='Tab'){const v=inp.value.toLowerCase();if(v){const m=names.filter(n=>n.startsWith(v));if(m.length===1)inp.value=m[0]+(m[0]==='fly'?' ':'');else if(m.length>1)print(m.join('  '));}e.preventDefault();}
   });
   term.addEventListener('click',(e)=>{if(!e.target.closest('.tchip')&&!window.getSelection().toString()) inp.focus({preventScroll:true});});
-  $('#tchips').innerHTML=['help','dogs','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join('');
+  $('#tchips').innerHTML=['help','dogs','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join(''); syncNightChip();
   $('#tchips').onclick=(e)=>{const b=e.target.closest('.tchip');if(!b) return;let c=b.dataset.c;
     if(c==='night'&&root.dataset.theme==='dark') c='day'; run(c);};
 
