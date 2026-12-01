@@ -601,11 +601,9 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     const st=c.contains('sleep')?'sleeping':c.contains('sit')?'sitting':c.contains('eat')?'eating':c.contains('run')?'running':c.contains('walk')?'walking':c.contains('held')?'being carried':'chilling';
     const pos=y<0?'up the page':y>h?'further down':'on your screen';return d.n.toUpperCase()+' :: '+st+', '+pos;};
   const C={
-    help:()=>print('commands: about dogs cook travel keeper  stem dance whoami date clear sudo<br>site: treat sit stand night day fly &lt;CODE&gt; confetti'),
+    help:()=>print('commands: about dogs travel keeper  stem whoami date clear sudo<br>site: treat sit stand night day fly &lt;CODE&gt; confetti'),
     about:()=>print('I\'m Eeshika Jakka. Goalkeeper, dancer, science stream. I cook, I know dogs, and I live in the UAE.'),
     dogs:()=>{const ds=(window.__ej&&window.__ej.dogs)||[];if(!ds.length) return print('no dogs found. suspicious.');ds.forEach(d=>print('&gt; '+esc(dogWhere(d))));},
-    dance:()=>{print('five, six, seven, eight.');print('keeper by day. dancer whenever the beat drops.');},
-    cook:()=>{print('Asian cuisine. It turns out well.');},
     travel:()=>print(pp.map(p=>p[0]+' '+esc(p[1])).join(' · ')+'<br>12 countries.'),
     keeper:()=>{const g=+($('#goals').textContent)||0;print('Goals conceded: '+g+'. Saves this session: '+esc($('#saves').textContent)+'.'+(g?' I say it was luck.':''));},
     stem:()=>print('Science stream. Next stop: engineering.'),
@@ -648,7 +646,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     else if(e.key==='Tab'){const v=inp.value.toLowerCase();if(v){const m=names.filter(n=>n.startsWith(v));if(m.length===1)inp.value=m[0]+(m[0]==='fly'?' ':'');else if(m.length>1)print(m.join('  '));}e.preventDefault();}
   });
   term.addEventListener('click',(e)=>{if(!e.target.closest('.tchip')&&!window.getSelection().toString()) inp.focus({preventScroll:true});});
-  $('#tchips').innerHTML=['help','dogs','dance','cook','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join('');
+  $('#tchips').innerHTML=['help','dogs','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join('');
   $('#tchips').onclick=(e)=>{const b=e.target.closest('.tchip');if(!b) return;let c=b.dataset.c;
     if(c==='night'&&root.dataset.theme==='dark') c='day'; run(c);};
 
