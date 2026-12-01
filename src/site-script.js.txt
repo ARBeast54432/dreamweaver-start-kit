@@ -87,28 +87,18 @@ function setTheme(t) {
 paintTheme(savedTheme() || autoTheme());                  // never saved here: no saved choice means "follow the clock"
 $('#mode').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
-/* ---------- date logic: birthday page + countdown ---------- */
+/* ---------- date logic: countdown ---------- */
 const BIRTH_YEAR = 2011; // she turns (current year - 2011) on 30 Nov
 const now = new Date(), year = now.getFullYear();
 const today = new Date(year, now.getMonth(), now.getDate());
 let next = new Date(year, 10, 30);
 if (today > next) next = new Date(year + 1, 10, 30);
 const days = Math.round((next - today) / 86400000);
-// The birthday page shows ONLY on 30 Nov. The ?birthday preview works only when running locally (bun dev), never on the live site.
-const isBirthday = (now.getMonth() === 10 && now.getDate() === 30) || (window.__EJ_DEV__ === true && new URLSearchParams(location.search).has('birthday'));
 $('#yr').textContent = year;
-const tk = '// EESHIKA JAKKA // GOALKEEPER // SCIENCE STREAM // 12 COUNTRIES // ' + (days === 0 ? 'BIRTHDAY TODAY' : 'BIRTHDAY IN ' + days + ' DAYS') + ' ';
+const tk = '// EESHIKA JAKKA // GOALKEEPER // DANCER // SCIENCE STREAM // 12 COUNTRIES // ' + (days === 0 ? 'BIRTHDAY TODAY' : 'BIRTHDAY IN ' + days + ' DAYS') + ' ';
 $('#tk').textContent = tk + tk;
-const mq = 'GOALKEEPER /// SCIENCE /// ASIAN CUISINE /// GOLDEN RETRIEVERS /// 12 COUNTRIES /// ';
+const mq = 'GOALKEEPER /// DANCE /// SCIENCE /// ASIAN CUISINE /// GOLDEN RETRIEVERS /// 12 COUNTRIES /// ';
 $('#mqi').textContent = mq + mq;
-if (isBirthday) {
-  const age = year - BIRTH_YEAR;
-  $('#bd-age').textContent = age; $('#bd-v').textContent = age;
-  $('#bd-date').textContent = '30.11.' + year + ' // BIRTHDAY MODE';
-  $('#bday').hidden = false; $('#site').hidden = true;
-  $('#enter').onclick = () => { $('#bday').hidden = true; $('#site').hidden = false; window.scrollTo(0, 0); };
-}
-
 /* ---------- GK sticker ---------- */
 const gks = ['GK #1', 'Not today', 'Next.', 'No.', 'BRB'];
 let g = 0;
@@ -118,6 +108,7 @@ $('#gkb').onclick = () => { g = (g + 1) % gks.length; $('#gkb').textContent = gk
 const cd = [
   ['FOOTBALL', 'Goalkeeper.', 'Gloves on, mostly quiet, hard to get one past. Basketball on the side.', 'Go on, shoot. I dare you.', '2 1 420px', 'POSITION: GK', 'SIDE QUEST: BASKETBALL'],
   ['KITCHEN', 'She cooks.', 'Asian cuisine, mostly. It turns out well.', "If it smells good, it's probably mine.", '1 1 280px', 'CUISINE: ASIAN', 'LEVEL: LEGIT'],
+  ['DANCE', 'She dances.', 'Music on, feet moving. Keeper by day, dancer whenever the beat drops.', 'Five, six, seven, eight.', '1 1 280px', 'STYLE: ALL OF THEM', 'MOOD: ON BEAT'],
   ['DOGS', 'Golden retrievers.', 'Knows her breeds. Golden retriever is the favourite.', 'Ask me about any breed. Go on.', '1 1 280px', 'FAVE: GOLDEN RETRIEVER', 'BREEDS: ALL OF THEM'],
   ['STEM', 'Future engineer.', 'Science stream, into tech, headed straight for STEM.', 'Someone has to build the future.', '1 1 280px', 'STREAM: SCIENCE', 'NEXT: STEM'],
   ['TRAVEL', '12 countries.', 'From Oman to Hungary, with a few good stops in between.', "Passport's getting full.", '2 1 420px', 'BASE: UAE', 'ROOTS: INDIA']
@@ -126,7 +117,7 @@ const flip = {};
 function drawCards() {
   $('#cards').innerHTML = cd.map((c, i) => {
     const f = flip[i];
-    return '<button class="card lift" data-i="' + i + '" style="flex:' + c[4] + ';background:' + (f ? 'var(--card)' : 'var(--a' + (i + 1) + ')') + ';color:' + (f ? 'var(--ink)' : 'var(--on)') + '">' +
+    return '<button class="card lift" data-i="' + i + '" style="flex:' + c[4] + ';background:' + (f ? 'var(--card)' : 'var(--a' + (i % 5 + 1) + ')') + ';color:' + (f ? 'var(--ink)' : 'var(--on)') + '">' +
       '<span><span class="top"><span>' + c[0] + '</span><span>' + (f ? 'BACK' : 'TAP') + '</span></span><span class="t syne">' + c[1] + '</span><span class="d" style="font-weight:' + (f ? 700 : 500) + '">' + (f ? c[3] : c[2]) + '</span></span>' +
       '<span class="r"><span>' + c[5] + '</span><span>' + c[6] + '</span></span></button>';
   }).join('');
@@ -140,13 +131,14 @@ const L = ['TOP LEFT', 'TOP MID', 'TOP RIGHT', 'LOW LEFT', 'LOW MID', 'LOW RIGHT
 const Q = ['Better luck next time.', 'Not today.', 'Nice try. Really.', 'Was that your best?', 'Too easy.', 'I saw that coming.', 'Cute.', 'Try the other corner. Same result.', 'Next.', 'Zero goals. Still zero.'];
 $('#zones').innerHTML = L.map((l, i) => '<button class="zone" data-z="' + i + '" aria-label="Shoot ' + l.toLowerCase() + '"></button>').join('');
 const gk = $('#gk'), ball = $('#ball'), speech = $('#speech');
-let busy = false, saves = 0, goals = 0, cheat = false, last = -1, timer, poseT;
+const WIN = 5;
+let busy = false, over = false, cheatLeft = 3, saves = 0, goals = 0, cheat = false, last = -1, timer, poseT;
 function rest() {
   busy = false;
   clearTimeout(poseT); gk.dataset.pose = 'ready';
   gk.style.left = '50%'; gk.style.top = '62%'; gk.style.transform = 'translate(-50%,-50%)';
   ball.style.left = '50%'; ball.style.top = '112%';
-  speech.style.opacity = 0; $('#status').textContent = 'GO AGAIN.';
+  speech.style.opacity = 0; $('#status').textContent = over ? (goals >= WIN ? 'YOU WIN. RESET TO GO AGAIN.' : 'SHE WINS. RESET TO GO AGAIN.') : 'GO AGAIN.';
   document.querySelectorAll('.zone.hit').forEach((z) => z.classList.remove('hit'));
   document.querySelector('.goal').classList.remove('scored');
 }
@@ -158,8 +150,9 @@ function wrongWay(z) {
 }
 $('#zones').onclick = (e) => {
   const b = e.target.closest('.zone');
-  if (!b || busy) return;
+  if (!b || busy || over) return;
   busy = true;
+  if (cheat && cheatLeft <= 0) cheat = false;
   const z = +b.dataset.z, kz = cheat ? wrongWay(z) : z, col = kz % 3;
   gk.style.left = P[kz][0] + '%'; gk.style.top = P[kz][1] + '%';
   gk.style.transform = 'translate(-50%,-50%)';
@@ -169,7 +162,9 @@ $('#zones').onclick = (e) => {
   ball.style.left = P[z][0] + '%'; ball.style.top = P[z][1] + '%';
   b.classList.add('hit');
   if (cheat) { // the keeper went the wrong way: it is a goal
-    goals++; $('#goals').textContent = goals; $('#status').textContent = 'GOAL!';
+    goals++; $('#goals').textContent = goals; cheatLeft--; if (cheatLeft <= 0) cheat = false;
+    if (goals >= WIN) over = true;
+    $('#status').textContent = over ? 'YOU WIN!' : 'GOAL!';
     speech.textContent = 'u got lucky'; speech.style.opacity = 1;
     document.querySelector('.goal').classList.add('scored');
     if (window.__ej && window.__ej.confetti) window.__ej.confetti(undefined, undefined, 'drop');
@@ -181,13 +176,15 @@ $('#zones').onclick = (e) => {
   if (i === last) i = (i + 1) % Q.length;
   last = i;
   speech.textContent = Q[i]; speech.style.opacity = 1;
-  saves++; $('#saves').textContent = saves; $('#status').textContent = 'SAVED.';
+  saves++; $('#saves').textContent = saves;
+  if (saves >= WIN) { over = true; speech.textContent = 'First to 5. Easy.'; }
+  $('#status').textContent = over ? 'SHE WINS!' : 'SAVED.';
   buzz(14);
   timer = setTimeout(rest, 1400);
 };
-$('#reset').onclick = () => { clearTimeout(timer); saves = 0; goals = 0; $('#saves').textContent = 0; $('#goals').textContent = 0; rest(); $('#status').textContent = 'PICK A SPOT.'; };
+$('#reset').onclick = () => { clearTimeout(timer); over = false; saves = 0; goals = 0; $('#saves').textContent = 0; $('#goals').textContent = 0; rest(); $('#status').textContent = 'PICK A SPOT.'; };
 
-window.__ej = Object.assign(window.__ej || {}, { cheat: (on) => { cheat = on === undefined ? !cheat : !!on; return cheat; } });
+window.__ej = Object.assign(window.__ej || {}, { cheatLeft: () => cheatLeft, cheat: (on) => { if (cheatLeft <= 0) return (cheat = false); cheat = on === undefined ? !cheat : !!on; return cheat; } });
 
 /* ---------- passport ---------- */
 const pp = [['AE', 'UAE', 'Middle East'], ['IN', 'India', 'South Asia'], ['US', 'USA', 'North America'], ['OM', 'Oman', 'Middle East'], ['NL', 'Netherlands', 'Europe'], ['MY', 'Malaysia', 'Southeast Asia'], ['CH', 'Switzerland', 'Europe'], ['SG', 'Singapore', 'Southeast Asia'], ['AT', 'Austria', 'Europe'], ['BE', 'Belgium', 'Europe'], ['DE', 'Germany', 'Europe'], ['HU', 'Hungary', 'Europe']];
@@ -201,12 +198,12 @@ drawStamps();
 
 /* ---------- FAQ (tap a bar to declassify) ---------- */
 const faq = [
+  ['How old are you?', 'Never ask a woman her age.'],
   ['How many brothers and sisters do you have?', "I have some. It's not that deep."],
-  ['What does your dad do for a living?', "He works. That's all I'm saying."],
-  ["What are your parents' names?", "They have names. I'm keeping them."],
-  ['Which school do you go to?', "A school. It has classrooms. That's about it."],
-  ['Are you always this calm?', "Am I? I hadn't noticed."],
-  ["What's your signature dish?", 'Noodles. The recipe stays with me.']
+  ["What are your parents' names?", 'Come and ask me IRL.'],
+  ['Which school do you go to?', 'GEMS FOUNDERS AL BARSHA.'],
+  ['How are you so smart?', 'Maybe you are just too dumb.'],
+  ['What does your dad do for work?', 'Too many personal questions.']
 ];
 $('#faqs').innerHTML = faq.map((f, i) => '<div class="faq box lift"><div class="q syne">' + f[0] + '</div><button class="bar" data-i="' + i + '">[ TAP TO DECLASSIFY ]</button></div>').join('');
 $('#faqs').onclick = (e) => {
@@ -466,7 +463,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     let left=crew.length;
     crew.forEach((d,i)=>{
       clearTimeout(d.t);clear(d);d.busy=true;d.treat=true;d.stay=false;
-      say(d,night()?'!! noodles?!':'NOODLES!!',900);
+      say(d,night()?'!! food?!':'FOOD!!',900);
       d.el.classList.add('run');
       const tx=bx-DW()/2+(i-1)*(DW()*.75), ty=by-DW()*.75;
       const dur=moveTo(d,tx,ty,420);
@@ -493,24 +490,6 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     },dur);
     return true;
   }
-  function frolic(ms){ // noodle rain: every free dog zooms around the screen for a few seconds
-    const end=Date.now()+ms;
-    dogs.forEach((d,i)=>{
-      if(d.drag||d.treat) return;
-      if(d.stay){ say(d,'*stays* (noodles tho)',1500); return; }
-      clearTimeout(d.t); clear(d); d.busy=true;
-      const go=()=>{
-        if(d.drag) return;
-        if(Date.now()>=end){ d.busy=false; d.t=setTimeout(()=>act(d),400); return; }
-        clear(d); d.el.classList.add('run');
-        const tx=Math.random()*(W()-DW()), ty=window.scrollY+40+Math.random()*Math.max(80,H()-DW()-80);
-        const dur=moveTo(d,tx,ty,520);
-        if(Math.random()<.5) say(d,pick(['NOODLES!!','zoomies!','noodle rain?!','MINE!']),700);
-        d.t=setTimeout(go,Math.min(dur,900));
-      };
-      d.t=setTimeout(go,i*120);
-    });
-  }
   function jumpAll(){ // phone shake: everybody hops
     dogs.forEach((d,i)=>{
       if(d.drag) return;
@@ -522,7 +501,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     });
   }
   window.__ej=Object.assign(window.__ej||{},{
-    feedAt, chase, frolic, jumpAll,
+    feedAt, chase, jumpAll,
     treat:()=>{if(btn.disabled||bowl) return false; btn.onclick(); return true;},
     sitAll:()=>dogs.forEach(d=>{if(!d.drag&&!d.treat) sit(d,true);}),
     standAll:()=>dogs.forEach(d=>{if(d.drag||d.treat) return; d.stay=false; act(d,'chill',true); say(d,pick(['up!','standing.','ok, free?']),1500);}),
@@ -580,41 +559,6 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     });
   }
 
-  /* ---------- noodle rain: inline-SVG noodles and bowls for 4 seconds, and the dogs go wild ---------- */
-  const NDL=(d)=>'<svg viewBox="0 0 48 28" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#14141A" stroke-width="7" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#FFD27A" stroke-width="3.6" stroke-linecap="round"/></svg>';
-  const NOODLES=[NDL('M4 16c5-12 10 12 15 0s10 12 15 0 7 5 10-4'),NDL('M5 10c6 10 10-8 16 2s9-6 14 2 6 6 9-2')];
-  const BOWL='<svg viewBox="0 0 64 60" aria-hidden="true"><g transform="translate(0 -5)"><ellipse cx="32" cy="27" rx="25" ry="7" fill="#FFE9A8" stroke="#14141A" stroke-width="2.5"/><path d="M12 26c5-5 8 3 13-2s8 3 13-2 8 3 14-1M16 31c5-3 8 2 12-1s8 2 12-1 7 1 10-1" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linecap="round"/><circle cx="40" cy="24" r="5" fill="#fff" stroke="#14141A" stroke-width="2"/><circle cx="40" cy="24" r="2.2" fill="#FFB020"/></g><path d="M5 28H59Q58 52 32 55Q6 52 5 28Z" style="fill:var(--pop)" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/><path d="M13 37H51" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></svg>';
-  let rainOn=false;
-  function noodles(){
-    if(rainOn) return; rainOn=true;
-    const still=rmq.matches, W=innerWidth, H=innerHeight, n=still?14:(W<600?32:50);
-    const layer=document.createElement('div'); layer.setAttribute('aria-hidden','true');
-    layer.style.cssText='position:fixed;inset:0;z-index:9997;pointer-events:none;overflow:hidden';
-    document.body.appendChild(layer);
-    const ps=Array.from({length:n},()=>{
-      const bowl=Math.random()<.28, size=bowl?34+Math.random()*20:34+Math.random()*30, el=document.createElement('div');
-      el.style.cssText='position:absolute;left:0;top:0;width:'+size+'px;opacity:0;will-change:transform,opacity';
-      el.innerHTML=bowl?BOWL:NOODLES[Math.floor(Math.random()*NOODLES.length)];
-      el.firstChild.style.cssText='display:block;width:100%;height:auto;overflow:visible';
-      layer.appendChild(el);
-      return {el,size,x:Math.random()*Math.max(1,W-size),y0:still?H*(.08+Math.random()*.7):0,sw:still?0:12+Math.random()*26,sp:1.5+Math.random()*2,ph:Math.random()*6.28,r0:Math.random()*60-30,vr:still?0:(Math.random()-.5)*260,delay:Math.random()*(still?1.2:1.5),life:still?2.4:1.6+Math.random()*.9};
-    });
-    let T=0;
-    sched.add((t,dt)=>{
-      T+=dt;
-      ps.forEach(p=>{
-        const u=(T-p.delay)/p.life;
-        if(u<0||u>1){p.el.style.opacity=0;return;}
-        const y=still?p.y0:-p.size+u*(H+p.size*2), x=p.x+Math.sin(T*p.sp+p.ph)*p.sw;
-        p.el.style.opacity=still?Math.sin(u*Math.PI).toFixed(2):1;
-        p.el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+(p.r0+T*p.vr).toFixed(1)+'deg)';
-      });
-      if(T<4) return true;
-      layer.remove(); rainOn=false; return false;
-    });
-    if(window.__ej&&window.__ej.frolic) window.__ej.frolic(4000);
-  }
-
   /* ---------- EJ logo: 5 clicks within 3 seconds ---------- */
   const logoHits=[];
   document.addEventListener('click',(e)=>{
@@ -626,157 +570,12 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     toast("ok that's enough");
   });
 
-  // the terminal's setTheme / noodles / confetti commands all come through here
+  // the terminal's setTheme / confetti commands all come through here
   window.__ej=Object.assign(window.__ej||{},{
     setTheme, fly:(c)=>window.__fly&&window.__fly(c), raf:sched.add,
-    noodles, confetti
+    confetti
   });
 
-  /* roaming noodle bowl: drifts around the whole site. Tap it to chat, drag it and drop it: the dogs run over and eat it */
-  const yard=document.getElementById('yard'); if(!yard) return;
-  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nb=document.createElement('button');
-  nb.className='nbowl'; nb.setAttribute('aria-label','Noodle bowl. Tap it, or drag it to the dogs.');
-  nb.innerHTML='<span class="nsay"></span><span class="bw"><svg viewBox="0 0 64 60" aria-hidden="true">'+
-    '<g class="st"><path d="M22 15c-4-4 4-6 0-10M32 15c-4-4 4-6 0-10M42 15c-4-4 4-6 0-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></g>'+
-    '<g class="nd" transform="translate(0 -5)"><ellipse cx="32" cy="27" rx="25" ry="7" fill="#FFE9A8" stroke="#14141A" stroke-width="2.5"/>'+
-    '<path d="M12 26c5-5 8 3 13-2s8 3 13-2 8 3 14-1M16 31c5-3 8 2 12-1s8 2 12-1 7 1 10-1" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linecap="round"/>'+
-    '<circle cx="40" cy="24" r="5" fill="#fff" stroke="#14141A" stroke-width="2"/><circle cx="40" cy="24" r="2.2" fill="#FFB020"/>'+
-    '<circle cx="22" cy="23" r="1.8" fill="#35C46B"/><circle cx="27" cy="27" r="1.8" fill="#35C46B"/><circle cx="48" cy="29" r="1.8" fill="#35C46B"/></g>'+
-    '<path d="M5 28H59Q58 52 32 55Q6 52 5 28Z" style="fill:var(--pop)" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>'+
-    '<path d="M13 37H51" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>'+
-    '<path d="M47 5L34 28M53 8L39 28" stroke="#14141A" stroke-width="2.6" stroke-linecap="round"/></svg></span>';
-  yard.appendChild(nb);
-  const BW=()=>innerWidth<600?52:64;
-  let x=innerWidth*.6, y=scrollY+innerHeight*.5, mt=0, n=0, held=false, down=false, feeding=false, ox=0, oy=0, sx=0, sy=0;
-  const place=(dur)=>{nb.style.transitionDuration=dur+'ms';nb.style.transform='translate('+x+'px,'+y+'px)';};
-  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const ej=()=>window.__ej||{};
-  function chat(txt){const s=nb.querySelector('.nsay');s.textContent=txt;s.classList.add('show');clearTimeout(nb.st);nb.st=setTimeout(()=>s.classList.remove('show'),1700);}
-  function drift(){
-    clearTimeout(mt); if(held||feeding) return;
-    const near=Math.random()<.5, Wd=yard.clientWidth||innerWidth, Hd=yard.clientHeight||innerHeight;
-    const tx=20+Math.random()*(Wd-BW()-40), ty=near?scrollY+60+Math.random()*Math.max(60,innerHeight-BW()-120):Math.random()*(Hd-BW()-20);
-    const d=Math.hypot(tx-x,ty-y); x=tx; y=ty;
-    const dur=RM?0:Math.max(2000,d/40*1000); place(dur);
-    mt=setTimeout(drift,dur+2000+Math.random()*3000);
-  }
-  place(0); setTimeout(drift,1500);
-  const lines=['slurp.','fresh noodles.','extra spicy.','chef: eeshika.','recipe: classified.','still hot.'];
-  function tap(){
-    n++; chat(n%5===0?'okay, noodle rain.':lines[Math.floor(Math.random()*lines.length)]);
-    nb.classList.remove('hit'); void nb.offsetWidth; nb.classList.add('hit');
-    if(n%5===0) noodles();
-    (ej().dogs||[]).forEach(d=>{const s2=d.el.querySelector('.say');if(s2&&!d.drag&&!d.el.classList.contains('sleep')&&Math.hypot(d.x-x,d.y-y)<300){s2.textContent='noodles?!';s2.classList.add('show');setTimeout(()=>s2.classList.remove('show'),1200);}});
-    drift();
-  }
-  function drop(){ // let go: the dogs run to the bowl, eat it, and it refills
-    buzz(16);
-    const fed=ej().feedAt&&ej().feedAt(x+BW()/2,y+BW()/2,()=>{feeding=false;nb.classList.remove('empty');chat('refilled.');mt=setTimeout(drift,1500);});
-    if(fed){feeding=true;nb.classList.add('empty');chat('go on then.');} else mt=setTimeout(drift,2500);
-  }
-  nb.addEventListener('pointerdown',(e)=>{
-    if(feeding||e.button>0) return; e.preventDefault();
-    const r=nb.getBoundingClientRect(); x=r.left+scrollX; y=r.top+scrollY; clearTimeout(mt); place(0); // freeze where it is
-    ox=e.clientX+scrollX-x; oy=e.clientY+scrollY-y; sx=e.clientX; sy=e.clientY; down=true;
-    try{nb.setPointerCapture(e.pointerId);}catch(_){}
-  });
-  nb.addEventListener('pointermove',(e)=>{
-    if(!down) return;
-    if(!held&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){held=true;nb.classList.add('held');chat('wheee');buzz(10);}
-    if(held){x=clamp(e.clientX+scrollX-ox,4,(yard.clientWidth||innerWidth)-BW()-4);y=clamp(e.clientY+scrollY-oy,4,(yard.clientHeight||innerHeight)-BW()-4);place(0);}
-  });
-  const up=(e)=>{
-    if(!down) return; down=false; window.__ejT=Date.now();
-    if(held){held=false;nb.classList.remove('held');drop();}
-    else if(e.type==='pointerup') tap();
-  };
-  nb.addEventListener('pointerup',up); nb.addEventListener('pointercancel',up);
-  nb.addEventListener('click',(e)=>{if(e.detail===0) tap();}); // keyboard (Enter / Space)
-})();
-
-/* ---------- kick a ball anywhere: click or tap empty space ---------- */
-(function(){
-  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const layer=document.createElement('div'); layer.id='klayer'; document.body.appendChild(layer);
-  const BALL='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#14141A" stroke-width="3"/><polygon points="20,11 29,17 26,28 14,28 11,17" fill="#14141A"/><path d="M20 11V4.5M29 17L35 14.5M26 28L30.5 33.5M14 28L9.5 33.5M11 17L5 14.5" stroke="#14141A" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const balls=[]; let off=null;
-  const R=()=>innerWidth<600?14:18, G=1900;
-  const floor=()=>innerHeight-R()-4;
-  function kill(b){ if(b.dead) return; b.dead=true; b.el.remove(); b.sh.remove(); const i=balls.indexOf(b); if(i>-1) balls.splice(i,1); }
-  function wake(){ if(!off&&balls.length) off=sched.add(step); }
-  function spawn(x,y){
-    while(balls.length>=2) kill(balls[0]);
-    const r=R(), el=document.createElement('div'), sh=document.createElement('i');
-    el.className='kball'; el.innerHTML=BALL; sh.className='ksh';
-    el.style.width=el.style.height=(2*r)+'px'; sh.style.width=(2*r)+'px'; sh.style.height=(r*.5)+'px';
-    layer.appendChild(sh); layer.appendChild(el);
-    const b={el,sh,x:Math.max(r,Math.min(innerWidth-r,x)),y:Math.min(floor(),Math.max(r,y)),vx:(Math.random()-.5)*720,vy:-(520+Math.random()*440),rot:0,sq:0,age:0,rest:0,hold:false,chased:false,dead:false};
-    balls.push(b);
-    if(RM){ // no physics: show it briefly where you clicked
-      place(b,1,1); b.sh.style.opacity=0;
-      setTimeout(()=>{el.style.opacity=0;},900); setTimeout(()=>kill(b),1400); return b;
-    }
-    place(b,1,1); wake(); return b;
-  }
-  function place(b,sx,sy){
-    const r=R(), fy=floor()+r, h=Math.max(0,Math.min(1,(floor()-b.y)/380));
-    b.el.style.transform='translate('+(b.x-r)+'px,'+(b.y-r)+'px) rotate('+b.rot+'deg) scale('+sx+','+sy+')';
-    b.sh.style.transform='translate('+(b.x-r)+'px,'+(fy-r*.2)+'px) scale('+(1-h*.55)+',1)';
-    b.sh.style.opacity=(.38*(1-h*.6)).toFixed(2);
-  }
-  function step(t,dt0){
-    if(!balls.length){off=null;return false;}
-    const dt=Math.min(.033,dt0||.016);
-    const r=R(), fl=floor(), W=innerWidth;
-    balls.slice().forEach(b=>{
-      b.age+=dt; b.vy+=G*dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
-      if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)*.65;} else if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx)*.65;}
-      if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)*.4;}
-      let onFloor=false;
-      if(b.y>=fl){ b.y=fl;
-        if(b.vy>160){b.vy=-b.vy*.58;b.vx*=.9;b.sq=1;} else {b.vy=0;onFloor=true;}
-      }
-      if(onFloor){const f=380*dt; b.vx=Math.abs(b.vx)<=f?0:b.vx-Math.sign(b.vx)*f;}
-      b.rot+=b.vx*dt*(180/(Math.PI*r));
-      b.sq*=Math.exp(-dt*14);
-      b.rest=(onFloor&&b.vx===0)?b.rest+dt:0;
-      if(b.rest>.25&&!b.chased){b.chased=true; chaseBall(b);}   // once it has stopped, a dog goes for it
-      if(b.age>14) b.hold=false;
-      if(b.age>6&&!b.hold&&!b.fade){b.fade=true;b.el.style.opacity=0;b.sh.style.opacity=0;setTimeout(()=>kill(b),550);}
-      place(b,1+.3*b.sq,1-.3*b.sq);
-    });
-    if(!balls.length){off=null;return false;}
-    return true;
-  }
-  function chaseBall(b){
-    const ej=window.__ej; if(!ej||!ej.chase||b.dead) return;
-    b.hold=true;
-    const ok=ej.chase(b.x+scrollX,b.y+scrollY,(d)=>{
-      b.hold=false; if(b.dead) return;
-      const rc=d.el.getBoundingClientRect();           // head bump: the ball jumps from the dog's head
-      if(rc.bottom>0&&rc.top<innerHeight&&rc.right>0&&rc.left<innerWidth){b.x=rc.left+rc.width/2;b.y=Math.max(R(),rc.top+rc.height*.2);}
-      b.vx=(Math.random()<.5?-1:1)*(260+Math.random()*240); b.vy=-(640+Math.random()*280); b.rest=0; b.age=Math.min(b.age,3.5); b.fade=false;
-      b.el.style.opacity=1; wake();
-    });
-    if(!ok) b.hold=false;
-  }
-  function kick(x,y){
-    if(document.getElementById('site')&&document.getElementById('site').hidden) return;
-    if(typeof x!=='number'){x=innerWidth*(.25+Math.random()*.5);y=innerHeight*.6;}
-    spawn(x,y);
-    buzz(12);
-  }
-  window.__ej=Object.assign(window.__ej||{},{kick});
-  // only empty space kicks: never links, buttons, inputs, cards, stamps, FAQ bars, the game, the terminal, dogs or the bowl
-  const IGN='a,button,input,textarea,select,label,summary,[role=button],[contenteditable],.card,.stamp,.bar,.faq,.zone,.scene,.arena,.term,.dog,.nbowl,.map,.frame,header,nav,.treat,.dog-hint,#bday,.tchip,#klayer,.mono-box,#ej-toast';
-  document.addEventListener('click',(e)=>{
-    if(e.button||e.defaultPrevented||e.detail===0) return;
-    if(Date.now()-(window.__ejT||0)<450) return;
-    if(window.getSelection&&String(window.getSelection())) return;
-    const t=e.target; if(!(t instanceof Element)||t.closest(IGN)) return;
-    kick(e.clientX,e.clientY);
-  });
 })();
 
 /* ---------- 04 // TERMINAL ---------- */
@@ -792,10 +591,11 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     const st=c.contains('sleep')?'sleeping':c.contains('sit')?'sitting':c.contains('eat')?'eating':c.contains('run')?'running':c.contains('walk')?'walking':c.contains('held')?'being carried':'chilling';
     const pos=y<0?'up the page':y>h?'further down':'on your screen';return d.n.toUpperCase()+' :: '+st+', '+pos;};
   const C={
-    help:()=>print('commands: about dogs cook travel keeper stem whoami date clear sudo<br>site: treat sit stand night day fly &lt;CODE&gt; kick noodles confetti'),
+    help:()=>print('commands: about dogs cook travel keeper  stem dance whoami date clear sudo<br>site: treat sit stand night day fly &lt;CODE&gt; confetti'),
     about:()=>print('Eeshika Jakka. Goalkeeper. Science stream. Cooks. Knows dogs. Based in the UAE.'),
     dogs:()=>{const ds=(window.__ej&&window.__ej.dogs)||[];if(!ds.length) return print('no dogs found. suspicious.');ds.forEach(d=>print('&gt; '+esc(dogWhere(d))));},
-    cook:()=>{print('Asian cuisine. Mostly noodles. It turns out well.');print('<pre class="tbowl"><span class="stm">  ) ) )\n ( ( (</span>\n.-~~~~~-.\n\\_______/</pre>');},
+    dance:()=>{print('five, six, seven, eight.');print('keeper by day. dancer whenever the beat drops.');},
+    cook:()=>{print('Asian cuisine. It turns out well.');},
     travel:()=>print(pp.map(p=>p[0]+' '+esc(p[1])).join(' · ')+'<br>12 countries.'),
     keeper:()=>{const g=+($('#goals').textContent)||0;print('Goals conceded: '+g+'. Saves this session: '+esc($('#saves').textContent)+'.'+(g?' She says it was luck.':''));},
     stem:()=>print('Science stream. Next stop: engineering.'),
@@ -812,13 +612,12 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
       if(!p) return print('usage: fly &lt;CODE&gt;. codes: '+pp.map(x=>x[0]).join(' '));
       const m=$('#map'); if(m) m.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
       setTimeout(()=>ej('fly',c),RM?0:500); print('route set: → '+c+' ('+esc(p[1])+'). wheels up.');},
-    kick:()=>{ej('kick');print('kick. the dogs noticed.');},
-    noodles:()=>{ej('noodles');print('noodle rain. you asked for this.');},
     confetti:()=>{ej('confetti');print('confetti.');},
     // secret: not in help, not in tab-complete. toggles. `letmewin off` / `letmewin on` also work
     letmewin:(a)=>{
+      if((ej('cheatLeft')||0)<=0&&a!=='off'){print('nope. letmewin only works 3 times. she is paying attention now.');return;}
       const on=ej('cheat',a==='off'?false:a==='on'?true:undefined);
-      if(on){print('cheat on. the keeper is looking the wrong way now.');print('go score. she will have something to say.');
+      if(on){print('cheat on. the keeper is looking the wrong way now.');print('go score. '+ej('cheatLeft')+' cheat goal(s) left.');
         const g=$('#game'); if(g) setTimeout(()=>g.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}),RM?0:600);}
       else print('cheat off. the keeper is paying attention again.');
     }
@@ -839,7 +638,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     else if(e.key==='Tab'){const v=inp.value.toLowerCase();if(v){const m=names.filter(n=>n.startsWith(v));if(m.length===1)inp.value=m[0]+(m[0]==='fly'?' ':'');else if(m.length>1)print(m.join('  '));}e.preventDefault();}
   });
   term.addEventListener('click',(e)=>{if(!e.target.closest('.tchip')&&!window.getSelection().toString()) inp.focus({preventScroll:true});});
-  $('#tchips').innerHTML=['help','dogs','cook','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join('');
+  $('#tchips').innerHTML=['help','dogs','dance','cook','travel','keeper','stem','treat','sit','stand','night'].map(c=>'<button class="tchip" data-c="'+c+'">'+c+'</button>').join('');
   $('#tchips').onclick=(e)=>{const b=e.target.closest('.tchip');if(!b) return;let c=b.dataset.c;
     if(c==='night'&&root.dataset.theme==='dark') c='day'; run(c);};
 
@@ -847,7 +646,7 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
   let booted=false;
   function boot(){
     if(booted) return; booted=true;
-    const L=['booting eeshika.os ...','loading gloves ......... ok','loading noodles ........ ok','waking veni vidi vici .. ok','status: running. type help.'];
+    const L=['booting eeshika.os ...','loading gloves ......... ok','loading dance moves .... ok','waking veni vidi vici .. ok','status: running. type help.'];
     if(RM){L.forEach(l=>print(l,'tdim'));return;}
     let i=0,j=0,cur=null,skip=false;
     const done=()=>{skip=true;out.innerHTML='';L.forEach(l=>print(l,'tdim'));off();};
@@ -881,32 +680,11 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
   meters();
 
   /* background fx and the meters share the one scheduler and only run while the terminal is on screen */
-  const cv=$('#tcode'), cx=cv.getContext('2d'), ball=$('#tball'), plane=$('#tplane');
-  let vis=false, cols=[], W=0, H=0, last=0, lastM=0, offFx=null, offM=null;
-  const FS=14;
-  function size(){W=cv.width=sec.clientWidth;H=cv.height=sec.clientHeight;cols=Array.from({length:Math.ceil(W/FS)},()=>Math.random()*H/FS);}
-  size(); window.addEventListener('resize',size);
-  const t0=performance.now();
-  function frame(t){
-    const dark=root.dataset.theme==='dark';
-    if(t-last>70){ last=t;
-      cx.fillStyle=dark?'rgba(5,5,5,.12)':'rgba(255,255,255,.14)'; cx.globalCompositeOperation='destination-out';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';
-      cx.font='700 '+FS+'px Space Mono, monospace';
-      cols.forEach((y,i)=>{cx.fillStyle=dark?(i%3?'rgba(204,255,0,.35)':'rgba(0,240,255,.35)'):(i%3?'rgba(20,20,26,.10)':'rgba(255,42,133,.12)');
-        cx.fillText(String.fromCharCode(0x30+Math.floor(Math.random()*42)),i*FS,y*FS);
-        cols[i]=y*FS>H&&Math.random()>.97?0:y+1;});
-    }
-    const s=(t-t0)/1000;
-    // ball every 9s for 3s
-    const bp=(s%9)/3; if(bp<1){const x=-40+bp*(W+80), b=Math.abs(Math.sin(bp*Math.PI*4)), y=-b*90, sq=b<.15?1.35:1;
-      ball.style.opacity=1; ball.style.transform='translate('+x+'px,'+y+'px) scale('+sq+','+(2-sq)+') rotate('+bp*900+'deg)';} else ball.style.opacity=0;
-    const pp2=(s%20)/5; if(pp2<1){plane.style.opacity=1;plane.style.transform='translate('+(W+40-pp2*(W+120))+'px,'+(Math.sin(pp2*6)*10)+'px) scaleX(-1)';} else plane.style.opacity=0;
-  }
+  let lastM=0, offM=null;
   const mTask=(t)=>{ if(t-lastM>=1000){ lastM=t; meters(); } };
   new IntersectionObserver((es)=>{
-    vis=es[0].isIntersecting;
-    if(vis){ size(); if(!offM) offM=sched.add(mTask); if(!RM&&!offFx) offFx=sched.add(frame); }
-    else { if(offM) offM(); if(offFx) offFx(); offM=offFx=null; }
+    if(es[0].isIntersecting){ if(!offM) offM=sched.add(mTask); }
+    else { if(offM) offM(); offM=null; }
   }).observe(sec);
 })();
 
@@ -1005,42 +783,8 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
   window.addEventListener('scroll',()=>{ clearTimeout(st); st=setTimeout(()=>{ pending.forEach((el)=>{ if(el.getBoundingClientRect().bottom<0){ io.unobserve(el); show(el,0); } }); },160); },{passive:true});
 })();
 
-/* ---------- gentle card tilt (mouse only, max 4deg) ---------- */
+/* ---------- little surprise: shake the phone ---------- */
 (function(){
-  if(!matchMedia('(hover:hover) and (pointer:fine)').matches||rmq.matches) return;
-  const MAX=4; let el=null, px=0, py=0, queued=false;
-  function reset(n){ if(!n) return; n.style.removeProperty('--rx'); n.style.removeProperty('--ry'); }
-  function apply(){
-    queued=false; if(!el) return false;
-    const r=el.getBoundingClientRect(); if(!r.width||!r.height) return false;
-    const fx=Math.max(0,Math.min(1,(px-r.left)/r.width)), fy=Math.max(0,Math.min(1,(py-r.top)/r.height));
-    el.style.setProperty('--rx',((.5-fy)*2*MAX).toFixed(2)+'deg'); el.style.setProperty('--ry',((fx-.5)*2*MAX).toFixed(2)+'deg');
-    return false;
-  }
-  document.addEventListener('pointermove',(e)=>{
-    if(e.pointerType!=='mouse') return;
-    const n=e.target.closest?e.target.closest('.card,.stamp'):null;
-    if(n!==el){ reset(el); el=n; }
-    if(!el) return;
-    px=e.clientX; py=e.clientY;
-    if(!queued){ queued=true; sched.add(apply); }       // one write per frame, on the shared loop
-  },{passive:true});
-  document.addEventListener('pointerleave',()=>{ reset(el); el=null; });
-})();
-
-/* ---------- little surprises: type "noodles", shake the phone ---------- */
-(function(){
-  const WORD='noodles'; let buf='', lastKey=0;
-  const typing=(n)=>!!(n&&n.nodeType===1&&(n.isContentEditable||n.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]')));
-  window.addEventListener('keydown',(e)=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.repeat) return;
-    if(typing(e.target)||typing(document.activeElement)){ buf=''; return; }     // never while an input is focused
-    if(!e.key||e.key.length!==1) return;
-    const now=Date.now(); if(now-lastKey>2000) buf=''; lastKey=now;
-    buf=(buf+e.key.toLowerCase()).slice(-WORD.length);
-    if(buf===WORD){ buf=''; const f=window.__ej&&window.__ej.noodles; if(f) f(); }
-  });
-
   // shake => the dogs jump. Android and desktop just listen; iOS needs permission, asked politely on the first dog tap
   const DM=window.DeviceMotionEvent; if(!DM) return;
   let on=false, lx=null, ly=0, lz=0, hits=0, hitT=0, cool=0;
