@@ -8,9 +8,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Eeshika Jakka" },
-      { name: "description", content: "Eeshika Jakka. Goalkeeper, science kid, future engineer." },
+      { name: "description", content: "Eeshika Jakka's personal site." },
+      { name: "robots", content: "index, follow, nosnippet, max-snippet:0" },
       { property: "og:title", content: "Eeshika Jakka" },
-      { property: "og:description", content: "Goalkeeper, science kid, future engineer." },
+      { property: "og:description", content: "Eeshika Jakka's personal site." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
