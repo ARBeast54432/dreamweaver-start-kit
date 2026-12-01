@@ -107,10 +107,10 @@ $('#gkb').onclick = () => { g = (g + 1) % gks.length; $('#gkb').textContent = gk
 /* ---------- about cards (tap to flip) ---------- */
 const cd = [
   ['FOOTBALL', 'Goalkeeper.', 'Gloves on, mostly quiet, hard to get one past. Basketball on the side.', 'Go on, shoot. I dare you.', '2 1 420px', 'POSITION: GK', 'SIDE QUEST: BASKETBALL'],
-  ['KITCHEN', 'She cooks.', 'Asian cuisine, mostly. It turns out well.', "If it smells good, it's probably mine.", '1 1 280px', 'CUISINE: ASIAN', 'LEVEL: LEGIT'],
-  ['DANCE', 'She dances.', 'Music on, feet moving. Keeper by day, dancer whenever the beat drops.', 'Five, six, seven, eight.', '1 1 280px', 'STYLE: ALL OF THEM', 'MOOD: ON BEAT'],
-  ['DOGS', 'Golden retrievers.', 'Knows her breeds. Golden retriever is the favourite.', 'Ask me about any breed. Go on.', '1 1 280px', 'FAVE: GOLDEN RETRIEVER', 'BREEDS: ALL OF THEM'],
-  ['STEM', 'Future engineer.', 'Science stream, into tech, headed straight for STEM.', 'Someone has to build the future.', '1 1 280px', 'STREAM: SCIENCE', 'NEXT: STEM'],
+  ['KITCHEN', 'I cook.', 'Asian cuisine, mostly. It turns out well.', "If it smells good, it's probably mine.", '1 1 280px', 'CUISINE: ASIAN', 'LEVEL: LEGIT'],
+  ['DANCE', 'I dance.', 'Music on, feet moving. Keeper by day, dancer whenever the beat drops.', 'Five, six, seven, eight.', '1 1 280px', 'STYLE: ALL OF THEM', 'MOOD: ON BEAT'],
+  ['DOGS', 'Golden retrievers.', 'I know my breeds. Golden retriever is my favourite.', 'Ask me about any breed. Go on.', '1 1 280px', 'FAVE: GOLDEN RETRIEVER', 'BREEDS: ALL OF THEM'],
+  ['STEM', 'Future engineer.', 'Science stream, into tech, headed straight for STEM. That's me.', 'Someone has to build the future.', '1 1 280px', 'STREAM: SCIENCE', 'NEXT: STEM'],
   ['TRAVEL', '12 countries.', 'From Oman to Hungary, with a few good stops in between.', "Passport's getting full.", '2 1 420px', 'BASE: UAE', 'ROOTS: INDIA']
 ];
 const flip = {};
@@ -138,7 +138,7 @@ function rest() {
   clearTimeout(poseT); gk.dataset.pose = 'ready';
   gk.style.left = '50%'; gk.style.top = '62%'; gk.style.transform = 'translate(-50%,-50%)';
   ball.style.left = '50%'; ball.style.top = '112%';
-  speech.style.opacity = 0; $('#status').textContent = over ? (goals >= WIN ? 'YOU WIN. RESET TO GO AGAIN.' : 'SHE WINS. RESET TO GO AGAIN.') : 'GO AGAIN.';
+  speech.style.opacity = 0; $('#status').textContent = over ? (goals >= WIN ? 'YOU WIN. RESET TO GO AGAIN.' : 'I WIN. RESET TO GO AGAIN.') : 'GO AGAIN.';
   document.querySelectorAll('.zone.hit').forEach((z) => z.classList.remove('hit'));
   document.querySelector('.goal').classList.remove('scored');
 }
@@ -178,7 +178,7 @@ $('#zones').onclick = (e) => {
   speech.textContent = Q[i]; speech.style.opacity = 1;
   saves++; $('#saves').textContent = saves;
   if (saves >= WIN) { over = true; speech.textContent = 'First to 5. Easy.'; }
-  $('#status').textContent = over ? 'SHE WINS!' : 'SAVED.';
+  $('#status').textContent = over ? 'I WIN!' : 'SAVED.';
   buzz(14);
   timer = setTimeout(rest, 1400);
 };
@@ -592,12 +592,12 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     const pos=y<0?'up the page':y>h?'further down':'on your screen';return d.n.toUpperCase()+' :: '+st+', '+pos;};
   const C={
     help:()=>print('commands: about dogs cook travel keeper  stem dance whoami date clear sudo<br>site: treat sit stand night day fly &lt;CODE&gt; confetti'),
-    about:()=>print('Eeshika Jakka. Goalkeeper. Science stream. Cooks. Knows dogs. Based in the UAE.'),
+    about:()=>print('I\'m Eeshika Jakka. Goalkeeper, dancer, science stream. I cook, I know dogs, and I live in the UAE.'),
     dogs:()=>{const ds=(window.__ej&&window.__ej.dogs)||[];if(!ds.length) return print('no dogs found. suspicious.');ds.forEach(d=>print('&gt; '+esc(dogWhere(d))));},
     dance:()=>{print('five, six, seven, eight.');print('keeper by day. dancer whenever the beat drops.');},
     cook:()=>{print('Asian cuisine. It turns out well.');},
     travel:()=>print(pp.map(p=>p[0]+' '+esc(p[1])).join(' · ')+'<br>12 countries.'),
-    keeper:()=>{const g=+($('#goals').textContent)||0;print('Goals conceded: '+g+'. Saves this session: '+esc($('#saves').textContent)+'.'+(g?' She says it was luck.':''));},
+    keeper:()=>{const g=+($('#goals').textContent)||0;print('Goals conceded: '+g+'. Saves this session: '+esc($('#saves').textContent)+'.'+(g?' I say it was luck.':''));},
     stem:()=>print('Science stream. Next stop: engineering.'),
     whoami:()=>print('visitor. probably about to lose a penalty.'),
     date:()=>print(esc(new Date().toString())),
@@ -615,11 +615,11 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     confetti:()=>{ej('confetti');print('confetti.');},
     // secret: not in help, not in tab-complete. toggles. `letmewin off` / `letmewin on` also work
     letmewin:(a)=>{
-      if((ej('cheatLeft')||0)<=0&&a!=='off'){print('nope. letmewin only works 3 times. she is paying attention now.');return;}
+      if((ej('cheatLeft')||0)<=0&&a!=='off'){print('nope. letmewin only works 3 times. I am paying attention now.');return;}
       const on=ej('cheat',a==='off'?false:a==='on'?true:undefined);
-      if(on){print('cheat on. the keeper is looking the wrong way now.');print('go score. '+ej('cheatLeft')+' cheat goal(s) left.');
+      if(on){print('cheat on. I'm looking the wrong way now.');print('go score. '+ej('cheatLeft')+' cheat goal(s) left.');
         const g=$('#game'); if(g) setTimeout(()=>g.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}),RM?0:600);}
-      else print('cheat off. the keeper is paying attention again.');
+      else print('cheat off. I'm paying attention again.');
     }
   };
   const names=Object.keys(C).filter(n=>n!=='letmewin');
