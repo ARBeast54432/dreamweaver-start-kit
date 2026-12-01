@@ -110,7 +110,7 @@ const cd = [
   ['KITCHEN', 'I cook.', 'Asian cuisine, mostly. It turns out well.', "If it smells good, it's probably mine.", '1 1 280px', 'CUISINE: ASIAN', 'LEVEL: LEGIT'],
   ['DANCE', 'I dance.', 'Music on, feet moving. Keeper by day, dancer whenever the beat drops.', 'Five, six, seven, eight.', '1 1 280px', 'STYLE: ALL OF THEM', 'MOOD: ON BEAT'],
   ['DOGS', 'Golden retrievers.', 'I know my breeds. Golden retriever is my favourite.', 'Ask me about any breed. Go on.', '1 1 280px', 'FAVE: GOLDEN RETRIEVER', 'BREEDS: ALL OF THEM'],
-  ['STEM', 'Future engineer.', 'Science stream, into tech, headed straight for STEM. That's me.', 'Someone has to build the future.', '1 1 280px', 'STREAM: SCIENCE', 'NEXT: STEM'],
+  ['STEM', 'Future engineer.', 'Science stream, into tech, headed straight for STEM. That\'s me.', 'Someone has to build the future.', '1 1 280px', 'STREAM: SCIENCE', 'NEXT: STEM'],
   ['TRAVEL', '12 countries.', 'From Oman to Hungary, with a few good stops in between.', "Passport's getting full.", '2 1 420px', 'BASE: UAE', 'ROOTS: INDIA']
 ];
 const flip = {};
@@ -617,9 +617,9 @@ $('#stamps').addEventListener('click',(e)=>{const b=e.target.closest('.stamp'); 
     letmewin:(a)=>{
       if((ej('cheatLeft')||0)<=0&&a!=='off'){print('nope. letmewin only works 3 times. I am paying attention now.');return;}
       const on=ej('cheat',a==='off'?false:a==='on'?true:undefined);
-      if(on){print('cheat on. I'm looking the wrong way now.');print('go score. '+ej('cheatLeft')+' cheat goal(s) left.');
+      if(on){print('cheat on. I\'m looking the wrong way now.');print('go score. '+ej('cheatLeft')+' cheat goal(s) left.');
         const g=$('#game'); if(g) setTimeout(()=>g.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}),RM?0:600);}
-      else print('cheat off. I'm paying attention again.');
+      else print('cheat off. I\'m paying attention again.');
     }
   };
   const names=Object.keys(C).filter(n=>n!=='letmewin');
